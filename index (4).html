@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2A4A">
+<title>Class Space – PIBM</title>
+<style>
+  :root {
+    --paper: #F5F6FA;
+    --surface: #FFFFFF;
+    --ink: #1B2A4A;
+    --ink-soft: #5B6780;
+    --line: #DDE2EC;
+    --late: #C8372D;
+    --soon: #D9730D;
+    --later: #2B4C9B;
+    --done: #8A93A3;
+    --erp: #0F766E;
+    --email: #A16207;
+    --wa: #1F9D55;
+    --radius: 14px;
+    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #E6EAF2; color: var(--ink); }
+  body { min-height: 100vh; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #7FA2FF; outline-offset: 2px; }
+
+  .app { max-width: 460px; margin: 0 auto; min-height: 100vh; background: var(--paper); position: relative; padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 0 0 1px var(--line); }
+
+  .top { background: var(--ink); color: #fff; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 22px; }
+  .top .brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .top h1 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.01em; }
+  .top .tag { font-size: 0.75rem; color: #B8C4E0; }
+  .headline { margin: 18px 0 4px; font-size: 1.75rem; line-height: 1.15; font-weight: 750; letter-spacing: -0.01em; }
+  .subline { margin: 0; color: #C9D3EB; font-size: 0.92rem; }
+
+  .banner { margin: 14px 16px 0; padding: 12px 14px; border-radius: var(--radius); background: #FFF4E5; border: 1px solid #F2C98F; font-size: 0.9rem; line-height: 1.4; }
+  .banner strong { display: block; margin-bottom: 2px; }
+  .banner[hidden] { display: none; }
+
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px 6px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .list { list-style: none; margin: 0; padding: 10px 16px 0; display: grid; gap: 10px; }
+  .card { display: grid; grid-template-columns: 78px 1fr 48px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .count { display: grid; place-content: center; text-align: center; color: #fff; padding: 10px 4px; background: var(--later); }
+  .count .n { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+  .count .u { font-size: 0.72rem; margin-top: 4px; opacity: 0.92; }
+  .lv-late .count { background: var(--late); }
+  .lv-soon .count { background: var(--soon); }
+  .lv-later .count { background: var(--later); }
+  .lv-done .count { background: var(--done); }
+  .lv-done .main .title { text-decoration: line-through; color: var(--ink-soft); }
+
+  .main { text-align: left; background: none; border: 0; padding: 12px 8px 12px 14px; min-width: 0; }
+  .main .subject { font-size: 0.78rem; color: var(--ink-soft); }
+  .main .title { font-size: 1rem; font-weight: 700; margin: 2px 0 6px; line-height: 1.25; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.8rem; color: var(--ink-soft); }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--ink); }
+  .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-soft); display: inline-block; }
+  .src-ERP i { background: var(--erp); }
+  .src-Email i { background: var(--email); }
+  .src-WhatsApp i { background: var(--wa); }
+  .changed { color: var(--soon); font-weight: 700; }
+
+  .tick { background: none; border: 0; display: grid; place-content: center; }
+  .tick span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-content: center; font-size: 0.9rem; color: transparent; background: #fff; }
+  .lv-done .tick span { background: var(--done); border-color: var(--done); color: #fff; }
+
+  .searchbar { padding: 16px 16px 0; }
+  .searchbar input { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 11px 16px; }
+  .group { list-style: none; }
+  .group h2 { margin: 8px 2px 0; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+  a.btn { text-align: center; text-decoration: none; }
+  .toast.act { pointer-events: auto; }
+  .toast .undo { background: none; border: 0; color: #9DBBFF; font-weight: 700; margin-left: 12px; padding: 0; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 12px 16px 0; }
+  .day { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px 0 6px; text-align: center; font-size: 0.72rem; color: var(--ink-soft); }
+  .day b { display: block; font-size: 1.05rem; color: var(--ink); margin: 2px 0; }
+  .day .dots { display: block; height: 8px; font-size: 0.7rem; line-height: 8px; color: var(--soon); letter-spacing: 1px; }
+  .day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #C9D3EB; }
+  .day[aria-pressed="true"] b, .day[aria-pressed="true"] .dots { color: #fff; }
+  .file { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .fi { width: 42px; height: 42px; border-radius: 10px; display: grid; place-content: center; font-size: 0.7rem; font-weight: 800; color: #fff; background: var(--done); flex: none; }
+  .fi.PDF { background: var(--late); } .fi.PPT { background: var(--soon); } .fi.XLS { background: var(--wa); } .fi.DOC { background: var(--later); }
+  .fm { flex: 1; min-width: 0; } .fn { font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; } .fs { font-size: 0.8rem; color: var(--ink-soft); margin-top: 2px; }
+  .fac { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #FFF1DF; color: var(--soon); font-size: 0.7rem; font-weight: 800; vertical-align: middle; }
+  .file .dlb { border: 1px solid var(--line); background: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 0.8rem; }
+  .sbar { display: flex; gap: 8px; padding: 16px 16px 0; } .sbar input { flex: 1; min-width: 0; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 11px 16px; }
+  .sbar .share { border: 0; background: var(--ink); color: #fff; border-radius: 999px; padding: 0 16px; font-weight: 700; }
+  @media (min-width: 900px) {
+    .app { max-width: 1040px; } .nav { width: min(1040px, 100%); grid-template-columns: 1fr 1.3fr 1fr; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 8px; align-items: start; }
+    #view-deadlines[hidden], #view-files[hidden] { display: block; }
+    .app.on-r #view-deadlines, .app.on-r #view-files { display: none; }
+    .app.on-r main { display: block; }
+    #nav-files { display: none; }
+  }
+  .empty { margin: 28px 16px; padding: 24px; text-align: center; color: var(--ink-soft); border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
+
+  .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(460px, 100%); background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr 1.3fr 1fr; align-items: center; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 5; }
+  .nav button { background: none; border: 0; padding: 8px; font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); border-radius: 10px; }
+  .nav button[aria-current="page"] { color: var(--ink); }
+  .nav button[aria-current="page"]::after { content: ""; display: block; height: 3px; border-radius: 3px; background: var(--ink); margin: 5px auto 0; width: 22px; }
+  .nav .add { background: var(--ink); color: #fff; border-radius: 999px; padding: 11px 6px; font-size: 0.9rem; font-weight: 700; margin: 0 6px; }
+  .nav .add::after { display: none !important; }
+
+  .view[hidden] { display: none; }
+  .pad { padding: 20px 20px 0; }
+  .pad h2 { margin: 0 0 6px; font-size: 1.3rem; }
+  .pad p.lead { margin: 0 0 18px; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.45; }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; font-weight: 600; }
+  .setting input { width: 22px; height: 22px; accent-color: var(--ink); }
+  .btn { display: block; width: 100%; border: 1px solid var(--ink); background: var(--ink); color: #fff; border-radius: var(--radius); padding: 13px 16px; font-weight: 700; margin-top: 10px; }
+  .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .btn.danger { background: var(--surface); color: var(--late); border-color: #F0C3BF; }
+  .note { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.45; margin: 14px 0 0; }
+
+  dialog { border: 0; padding: 0; width: min(460px, 100%); max-width: 100%; margin: auto auto 0; border-radius: 20px 20px 0 0; background: var(--surface); color: var(--ink); }
+  dialog::backdrop { background: rgba(20, 30, 55, 0.5); }
+  .sheet { padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px)); max-height: 88vh; overflow-y: auto; }
+  .sheet h3 { margin: 0 0 4px; font-size: 1.25rem; line-height: 1.25; }
+  .sheet .when { font-size: 0.95rem; font-weight: 700; margin: 12px 0 2px; }
+  .sheet dl { margin: 14px 0; display: grid; grid-template-columns: 90px 1fr; gap: 8px 10px; font-size: 0.92rem; }
+  .sheet dt { color: var(--ink-soft); }
+  .sheet dd { margin: 0; }
+  .alert { background: #FFF4E5; border: 1px solid #F2C98F; border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; margin: 12px 0; }
+  .sheet .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: 0.85rem; font-weight: 700; margin: 14px 0 6px; }
+  input[type=text], input[type=number], input[type=datetime-local], select, textarea { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 11px 12px; }
+  textarea { min-height: 76px; resize: vertical; }
+  .err { color: var(--late); font-size: 0.85rem; margin-top: 6px; min-height: 1em; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 999px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Class Space</h1>
+      <span class="tag">Deadlines and shared files, prototype</span>
+    </div>
+    <p class="headline" id="headline">Loading your deadlines</p>
+    <p class="subline" id="subline"></p>
+  </header>
+
+  <div class="banner" id="banner" hidden role="status"></div>
+
+  <main>
+    <section class="view" id="view-deadlines" aria-label="Deadlines">
+      <div class="searchbar"><input type="search" id="q" placeholder="Search by title or subject" aria-label="Search deadlines"></div>
+      <div class="week" id="week" role="group" aria-label="Next 7 days. Tap a day to see its deadlines."></div>
+      <div class="filters" id="filters" role="group" aria-label="Filter deadlines">
+        <button class="chip" data-f="all" aria-pressed="true">All</button>
+        <button class="chip" data-f="ERP" aria-pressed="false">ERP</button>
+        <button class="chip" data-f="Email" aria-pressed="false">Email</button>
+        <button class="chip" data-f="WhatsApp" aria-pressed="false">WhatsApp</button>
+        <button class="chip" data-f="done" aria-pressed="false">Done</button>
+      </div>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <section class="view" id="view-reminders" aria-label="Reminders" hidden>
+      <div class="pad">
+        <h2>Reminders</h2>
+        <p class="lead">Choose when Deadline Hub should nudge you before each deadline.</p>
+        <label class="setting"><span>3 days before</span><input type="checkbox" data-off="4320"></label>
+        <label class="setting"><span>1 day before</span><input type="checkbox" data-off="1440"></label>
+        <label class="setting"><span>3 hours before</span><input type="checkbox" data-off="180"></label>
+        <button class="btn" id="btn-notify">Allow phone notifications</button>
+        <button class="btn ghost" id="btn-test">Send a test reminder</button>
+        <p class="note" id="notify-status"></p>
+        <p class="note">This is a prototype. Reminders appear while this page is open. A full version would send them even when the app is closed, and would collect deadlines from ERP, email and WhatsApp automatically.</p>
+        <button class="btn danger" id="btn-reset">Reset sample data</button>
+      </div>
+    </section>
+    <section class="view" id="view-files" aria-label="Shared files" hidden>
+      <div class="sbar"><input type="search" id="fq" placeholder="Search shared files" aria-label="Search shared files"><button class="share" id="btn-share">Share file</button></div>
+      <div class="filters" id="ffilters" role="group" aria-label="Filter files by subject"></div>
+      <ul class="list" id="flist"></ul>
+      <p class="note" style="padding:0 20px">Prototype: files you share are saved on this device only. A full version would store them on a server so the whole batch can see them.</p>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Main">
+    <button id="nav-deadlines" aria-current="page">Deadlines</button>
+    <button id="nav-files">Files</button>
+    <button class="add" id="nav-add">Add deadline</button>
+    <button id="nav-reminders">Reminders</button>
+  </nav>
+</div>
+
+<dialog id="detail" aria-labelledby="d-title"><div class="sheet" id="detail-body"></div></dialog>
+
+<dialog id="addform" aria-labelledby="a-title">
+  <div class="sheet">
+    <h3 id="a-title">Add a deadline</h3>
+    <form id="form" novalidate>
+      <label for="f-title">What is due?</label>
+      <input type="text" id="f-title" placeholder="For example: Case analysis report" autocomplete="off">
+      <label for="f-subject">Subject</label>
+      <input type="text" id="f-subject" placeholder="For example: Marketing Management" autocomplete="off">
+      <label for="f-due">Due date and time</label>
+      <input type="datetime-local" id="f-due">
+      <div class="row">
+        <div>
+          <label for="f-source">Where did you hear about it?</label>
+          <select id="f-source"><option>ERP</option><option>Email</option><option>WhatsApp</option></select>
+        </div>
+        <div>
+          <label for="f-marks">Marks</label>
+          <input type="number" id="f-marks" min="0" placeholder="Optional">
+        </div>
+      </div>
+      <label for="f-notes">Notes</label>
+      <textarea id="f-notes" placeholder="Anything the faculty said about how to submit"></textarea>
+      <p class="err" id="f-err" role="alert"></p>
+      <button class="btn" type="submit">Save deadline</button>
+      <button class="btn ghost" type="button" id="f-cancel">Cancel</button>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="upform" aria-labelledby="u-title">
+  <div class="sheet">
+    <h3 id="u-title">Share a file</h3>
+    <form id="uform" novalidate>
+      <label for="u-file">File (up to 10 MB)</label>
+      <input type="file" id="u-file">
+      <label for="u-subject">Subject</label>
+      <input type="text" id="u-subject" placeholder="For example: Finance" autocomplete="off">
+      <label for="u-role">I am posting as</label>
+      <select id="u-role"><option>Student</option><option>Faculty</option></select>
+      <label for="u-by">Shared by</label>
+      <input type="text" id="u-by" placeholder="Your first name" autocomplete="given-name">
+      <p class="err" id="u-err" role="alert"></p>
+      <button class="btn" type="submit">Share with class</button>
+      <button class="btn ghost" type="button" id="u-cancel">Cancel</button>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var KEY = "dh_items_v1", SKEY = "dh_settings_v1", FKEY = "dh_fired_v1";
+  var store = {
+    get: function (k, fallback) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var DAY = 86400000, HOUR = 3600000;
+
+  function at(daysFromNow, hour, minute) {
+    var d = new Date(); d.setDate(d.getDate() + daysFromNow); d.setHours(hour, minute || 0, 0, 0); return d.toISOString();
+  }
+  function seed() {
+    return [
+      { id: "s1", title: "Case analysis report", subject: "Marketing Management", due: at(1, 23, 59), source: "ERP", marks: 10, notes: "Upload one PDF on ERP. Late uploads are not accepted.", done: false },
+      { id: "s2", title: "Group presentation slides", subject: "Operations Management", due: at(2, 11, 0), source: "WhatsApp", marks: 15, notes: "Send the final slides to the faculty by email.", done: false, changed: "The date moved 2 days earlier. This update was only posted in the batch WhatsApp group." },
+      { id: "s3", title: "Quiz practice worksheet", subject: "Business Statistics", due: at(4, 17, 0), source: "Email", marks: 5, notes: "Hand in the printed copy at the start of class.", done: false },
+      { id: "s4", title: "Numerical problem set", subject: "Finance", due: at(6, 23, 59), source: "ERP", marks: 20, notes: "Show all working. Handwritten scans are fine.", done: false },
+      { id: "s5", title: "Reflection note", subject: "Organisational Behaviour", due: at(-1, 23, 59), source: "WhatsApp", marks: 5, notes: "One page, shared as a document link.", done: false },
+      { id: "s6", title: "Mock email writing task", subject: "Business Communication", due: at(9, 18, 0), source: "Email", marks: 10, notes: "Reply to the faculty email with your draft attached.", done: false },
+      { id: "s7", title: "Reading summary", subject: "Economics", due: at(-2, 12, 0), source: "ERP", marks: 5, notes: "", done: true }
+    ];
+  }
+
+  var items = store.get(KEY, null);
+  if (!items) { items = seed(); store.set(KEY, items); }
+  var settings = store.get(SKEY, { "4320": true, "1440": true, "180": true });
+  var fired = store.get(FKEY, {});
+  var filter = "all", dayFilter = null, ffilter = "all", FILEKEY = "dh_files_v1";
+  function ago(h) { return new Date(Date.now() - h * HOUR).toISOString(); }
+  var files = store.get(FILEKEY, null);
+  if (!files) { files = [
+    { id: "f1", name: "Operations group slides, final.pptx", subject: "Operations Management", by: "Aarav", at: ago(2), size: 2400000, sample: true },
+    { id: "f2", name: "Marketing case brief.pdf", subject: "Marketing Management", by: "Neha", at: ago(26), size: 610000, sample: true },
+    { id: "f3", name: "Finance problem set answers.xlsx", subject: "Finance", by: "Rohan", at: ago(50), size: 84000, sample: true },
+    { id: "f5", name: "Marketing lecture notes, Unit 3.pdf", subject: "Marketing Management", by: "Faculty", role: "Faculty", at: ago(5), size: 1300000, sample: true },
+    { id: "f4", name: "Statistics formula sheet.docx", subject: "Business Statistics", by: "Meera", at: ago(96), size: 120000, sample: true }
+  ]; store.set(FILEKEY, files); }
+  function idb(mode, fn) {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open("dh_files", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("b"); };
+      r.onerror = function () { rej(r.error); };
+      r.onsuccess = function () { var tx = r.result.transaction("b", mode), q = fn(tx.objectStore("b")); tx.oncomplete = function () { res(q && q.result); }; tx.onerror = function () { rej(tx.error); }; };
+    });
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function save() { store.set(KEY, items); }
+  function fmt(iso) { return new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); }
+
+  function level(it) {
+    if (it.done) return "done";
+    var ms = new Date(it.due) - Date.now();
+    if (ms < 0) return "late";
+    return ms <= 3 * DAY ? "soon" : "later";
+  }
+  function countdown(it) {
+    if (it.done) return { n: "✓", u: "Done" };
+    var ms = new Date(it.due) - Date.now(), late = ms < 0, a = Math.abs(ms);
+    var m = a / 60000, h = m / 60, d = h / 24, n, unit;
+    if (d >= 1) { n = Math.floor(d); unit = n === 1 ? "day" : "days"; }
+    else if (h >= 1) { n = Math.floor(h); unit = n === 1 ? "hr" : "hrs"; }
+    else { n = Math.max(1, Math.floor(m)); unit = "min"; }
+    return { n: n, u: unit + (late ? " late" : " left") };
+  }
+  function sentence(it) {
+    if (it.done) return "Marked as done.";
+    var c = countdown(it); return c.n + " " + c.u + ".";
+  }
+
+  function bucket(it) {
+    if (it.done) return "Done";
+    var d = new Date(it.due), n = new Date();
+    if (d < n) return "Overdue";
+    if (d.toDateString() === n.toDateString()) return "Today";
+    return d - n <= 7 * DAY ? "This week" : "Later";
+  }
+  function visible() {
+    var q = ($("q").value || "").trim().toLowerCase();
+    var rows = items.filter(function (it) {
+      if (q && (it.title + " " + it.subject).toLowerCase().indexOf(q) < 0) return false;
+      if (dayFilter && new Date(it.due).toDateString() !== dayFilter) return false;
+      if (filter === "all") return true;
+      if (filter === "done") return it.done;
+      return it.source === filter;
+    });
+    rows.sort(function (a, b) {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return new Date(a.due) - new Date(b.due);
+    });
+    return rows;
+  }
+
+  function renderHeader() {
+    var open = items.filter(function (i) { return !i.done; });
+    var soon = open.filter(function (i) { var ms = new Date(i.due) - Date.now(); return ms >= 0 && ms <= 3 * DAY; }).length;
+    var late = open.filter(function (i) { return new Date(i.due) < Date.now(); }).length;
+    $("headline").textContent = soon === 0 ? "Nothing due in the next 3 days" : (soon === 1 ? "1 deadline in the next 3 days" : soon + " deadlines in the next 3 days");
+    var parts = [];
+    if (late) parts.push(late + " overdue");
+    parts.push(open.length + " still open");
+    $("subline").textContent = parts.join(", ");
+  }
+
+  function renderBanner() {
+    var maxOff = 0;
+    ["4320", "1440", "180"].forEach(function (k) { if (settings[k]) maxOff = Math.max(maxOff, +k); });
+    var b = $("banner");
+    if (!maxOff) { b.hidden = true; return; }
+    var due = items.filter(function (it) {
+      if (it.done) return false;
+      var ms = new Date(it.due) - Date.now();
+      return ms >= 0 && ms <= maxOff * 60000;
+    }).sort(function (a, b2) { return new Date(a.due) - new Date(b2.due); });
+    if (!due.length) { b.hidden = true; return; }
+    var first = due[0];
+    b.innerHTML = "<strong>Reminder: " + esc(first.title) + "</strong>" + esc(first.subject) + " is due " + esc(fmt(first.due)) + "." + (due.length > 1 ? " " + (due.length - 1) + " more need attention soon." : "");
+    b.hidden = false;
+  }
+
+  function renderList() {
+    var rows = visible(), ul = $("list");
+    if (!rows.length) {
+      ul.innerHTML = '<li class="empty">' + (filter === "all" ? "No deadlines yet. Tap Add deadline to save your first one." : "No deadlines match your search or filter.") + "</li>";
+      return;
+    }
+    var last = "";
+    ul.innerHTML = rows.map(function (it) {
+      var lv = level(it), c = countdown(it), b = bucket(it), head = "";
+      if (b !== last) { head = '<li class="group"><h2>' + b + "</h2></li>"; last = b; }
+      return head + '<li class="card lv-' + lv + '">' +
+        '<div class="count" aria-hidden="true"><div class="n">' + esc(c.n) + '</div><div class="u">' + esc(c.u) + "</div></div>" +
+        '<button class="main" data-open="' + esc(it.id) + '" aria-label="' + esc(it.title + ", " + it.subject + ", " + sentence(it)) + '">' +
+          '<div class="subject">' + esc(it.subject) + "</div>" +
+          '<div class="title">' + esc(it.title) + "</div>" +
+          '<div class="meta"><span class="badge src-' + esc(it.source) + '"><i></i>' + esc(it.source) + "</span><span>" + esc(fmt(it.due)) + "</span>" +
+          (it.changed && !it.done ? '<span class="changed">Date changed</span>' : "") + "</div>" +
+        "</button>" +
+        '<button class="tick" data-tick="' + esc(it.id) + '" aria-label="' + (it.done ? "Mark not done: " : "Mark done: ") + esc(it.title) + '"><span>✓</span></button>' +
+      "</li>";
+    }).join("");
+  }
+
+  function renderWeek() {
+    var h = "", names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(); d.setDate(d.getDate() + i);
+      var key = d.toDateString(), n = items.filter(function (it) { return !it.done && new Date(it.due).toDateString() === key; }).length;
+      h += '<button class="day" data-day="' + key + '" aria-pressed="' + (dayFilter === key) + '" aria-label="' + (i === 0 ? "Today" : names[d.getDay()] + " " + d.getDate()) + ", " + n + (n === 1 ? " deadline" : " deadlines") + '">' + (i === 0 ? "Today" : names[d.getDay()]) + "<b>" + d.getDate() + '</b><span class="dots" aria-hidden="true">' + new Array(Math.min(n, 3) + 1).join("•") + "</span></button>";
+    }
+    $("week").innerHTML = h;
+  }
+  function extOf(n) { var e = (n.split(".").pop() || "").toLowerCase(); return { pdf: "PDF", ppt: "PPT", pptx: "PPT", xls: "XLS", xlsx: "XLS", csv: "XLS", doc: "DOC", docx: "DOC" }[e] || "FILE"; }
+  function sizeOf(b) { return b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1000)) + " KB"; }
+  function agoText(iso) { var h = (Date.now() - new Date(iso)) / HOUR; return h < 1 ? "just now" : h < 24 ? Math.floor(h) + " hr ago" : Math.floor(h / 24) + (Math.floor(h / 24) === 1 ? " day ago" : " days ago"); }
+  function renderFiles() {
+    var subs = []; files.forEach(function (f) { if (subs.indexOf(f.subject) < 0) subs.push(f.subject); });
+    if (ffilter !== "all" && ffilter !== "__faculty" && subs.indexOf(ffilter) < 0) ffilter = "all";
+    $("ffilters").innerHTML = ["all", "__faculty"].concat(subs).map(function (x) { return '<button class="chip" data-ff="' + esc(x) + '" aria-pressed="' + (x === ffilter) + '">' + (x === "all" ? "All files" : x === "__faculty" ? "Faculty notes" : esc(x)) + "</button>"; }).join("");
+    var q = ($("fq").value || "").trim().toLowerCase();
+    var rows = files.filter(function (f) { return (ffilter === "all" || (ffilter === "__faculty" ? f.role === "Faculty" : f.subject === ffilter)) && (!q || (f.name + " " + f.subject).toLowerCase().indexOf(q) >= 0); }).sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+    $("flist").innerHTML = rows.length ? rows.map(function (f) {
+      return '<li class="file"><div class="fi ' + extOf(f.name) + '" aria-hidden="true">' + extOf(f.name) + '</div><div class="fm"><div class="fn">' + esc(f.name) + (f.role === "Faculty" ? '<span class="fac">Faculty</span>' : "") + '</div><div class="fs">' + esc(f.subject) + " · " + esc(f.by) + " · " + agoText(f.at) + " · " + sizeOf(f.size) + '</div></div><button class="dlb" data-dl="' + esc(f.id) + '" aria-label="Download ' + esc(f.name) + '">Download</button></li>';
+    }).join("") : '<li class="empty">No files yet. Tap Share file to add the first one.</li>';
+  }
+  function renderAll() { renderHeader(); renderBanner(); renderWeek(); renderList(); renderFiles(); }
+
+  function find(id) { return items.filter(function (i) { return i.id === id; })[0]; }
+
+  function openDetail(id) {
+    var it = find(id); if (!it) return;
+    var d = $("detail-body");
+    d.innerHTML =
+      "<h3 id=\"d-title\">" + esc(it.title) + "</h3>" +
+      '<div>' + esc(it.subject) + "</div>" +
+      '<div class="when">' + esc(fmt(it.due)) + "</div>" +
+      "<div>" + esc(sentence(it)) + "</div>" +
+      (it.changed ? '<div class="alert"><strong>Date changed.</strong> ' + esc(it.changed) + "</div>" : "") +
+      "<dl><dt>Source</dt><dd><span class=\"badge src-" + esc(it.source) + "\"><i></i>" + esc(it.source) + "</span></dd>" +
+      "<dt>Marks</dt><dd>" + (it.marks ? esc(it.marks) : "Not set") + "</dd>" +
+      "<dt>Notes</dt><dd>" + (it.notes ? esc(it.notes) : "No notes") + "</dd></dl>" +
+      '<button class="btn" id="d-done">' + (it.done ? "Mark as not done" : "Mark as done") + "</button>" +
+      '<button class="btn ghost" id="d-cal">Add to phone calendar</button>' +
+      '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent("Deadline: " + it.title + " (" + it.subject + "), due " + fmt(it.due)) + '">Share on WhatsApp</a>' +
+      '<button class="btn ghost" id="d-edit">Edit deadline</button>' +
+      '<button class="btn danger" id="d-del">Delete deadline</button>' +
+      '<button class="btn ghost" id="d-close">Close</button>';
+    $("d-done").onclick = function () { it.done = !it.done; save(); renderAll(); $("detail").close(); toast(it.done ? "Marked as done" : "Marked as not done"); };
+    $("d-cal").onclick = function () { addToCalendar(it); $("detail").close(); toast("Calendar file downloaded. Open it to save the event."); };
+    $("d-edit").onclick = function () { $("detail").close(); openAdd(it); };
+    $("d-del").onclick = function () { var idx = items.indexOf(it); items.splice(idx, 1); save(); renderAll(); $("detail").close(); toast("Deadline deleted", "Undo", function () { items.splice(idx, 0, it); save(); renderAll(); }); };
+    $("d-close").onclick = function () { $("detail").close(); };
+    $("detail").showModal();
+  }
+
+  function icsText(it) {
+    var z = function (d) { return new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
+    var t = function (x) { return String(x).replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n"); };
+    var st = new Date(it.due), en = new Date(st.getTime() + 15 * 60000);
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Deadline Hub//EN", "BEGIN:VEVENT", "UID:" + it.id + "@deadline-hub", "DTSTAMP:" + z(Date.now()), "DTSTART:" + z(st), "DTEND:" + z(en), "SUMMARY:" + t("Due: " + it.title), "DESCRIPTION:" + t(it.subject + (it.notes ? " - " + it.notes : "")), "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Deadline tomorrow", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  }
+  function addToCalendar(it) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([icsText(it)], { type: "text/calendar" }));
+    a.download = (it.title.replace(/[^a-z0-9]+/gi, "-") || "deadline") + ".ics";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function toLocalInput(d) {
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  var editing = null;
+  function openAdd(it) {
+    editing = it || null;
+    $("form").reset();
+    $("a-title").textContent = it ? "Edit deadline" : "Add a deadline";
+    var t = new Date(); t.setDate(t.getDate() + 1); t.setHours(23, 59, 0, 0);
+    $("f-due").value = toLocalInput(it ? new Date(it.due) : t);
+    if (it) { $("f-title").value = it.title; $("f-subject").value = it.subject === "No subject" ? "" : it.subject; $("f-source").value = it.source; $("f-marks").value = it.marks || ""; $("f-notes").value = it.notes || ""; }
+    $("f-err").textContent = "";
+    $("addform").showModal();
+    $("f-title").focus();
+  }
+
+  var toastTimer;
+  function toast(msg, label, fn) {
+    var t = $("toast"); t.textContent = msg;
+    if (label) { var b = document.createElement("button"); b.className = "undo"; b.textContent = label; b.onclick = function () { fn(); t.classList.remove("show"); }; t.appendChild(b); }
+    t.classList.toggle("act", !!label); t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, label ? 6000 : 2400);
+  }
+
+  function notify(title, body) {
+    try {
+      if ("Notification" in window && Notification.permission === "granted") { new Notification(title, { body: body }); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  function checkReminders() {
+    var changed = false, now = Date.now();
+    items.forEach(function (it) {
+      if (it.done) return;
+      var ms = new Date(it.due) - now;
+      if (ms < 0) return;
+      ["4320", "1440", "180"].forEach(function (k) {
+        if (!settings[k]) return;
+        var key = it.id + ":" + k;
+        if (ms <= +k * 60000 && !fired[key]) {
+          fired[key] = 1; changed = true;
+          if (!notify("Due soon: " + it.title, it.subject + ", " + fmt(it.due))) { /* banner covers it */ }
+        }
+      });
+    });
+    if (changed) store.set(FKEY, fired);
+    renderAll();
+  }
+
+  function notifyStatus() {
+    var el = $("notify-status");
+    if (!("Notification" in window)) { el.textContent = "This browser does not support phone notifications. In-page reminders still work."; return; }
+    var p = Notification.permission;
+    el.textContent = p === "granted" ? "Phone notifications are on." : (p === "denied" ? "Notifications are blocked. Allow them in your browser settings to use this." : "Notifications are off. Tap Allow phone notifications to turn them on.");
+  }
+
+  function show(view) {
+    ["deadlines", "files", "reminders"].forEach(function (v) {
+      $("view-" + v).hidden = v !== view;
+      $("nav-" + v).setAttribute("aria-current", v === view ? "page" : "false");
+    });
+    document.querySelector(".app").classList.toggle("on-r", view === "reminders");
+    window.scrollTo(0, 0);
+  }
+  function openUpload() {
+    $("uform").reset(); $("u-err").textContent = "";
+    $("u-by").value = store.get("dh_name", "");
+    $("upform").showModal();
+  }
+
+  // events
+  $("list").addEventListener("click", function (e) {
+    var o = e.target.closest("[data-open]"), t = e.target.closest("[data-tick]");
+    if (o) openDetail(o.getAttribute("data-open"));
+    if (t) { var it = find(t.getAttribute("data-tick")); if (it) { it.done = !it.done; save(); renderAll(); toast(it.done ? "Marked as done" : "Marked as not done"); } }
+  });
+  $("filters").addEventListener("click", function (e) {
+    var c = e.target.closest("[data-f]"); if (!c) return;
+    filter = c.getAttribute("data-f");
+    Array.prototype.forEach.call($("filters").children, function (b) { b.setAttribute("aria-pressed", b === c ? "true" : "false"); });
+    renderList();
+  });
+  $("nav-deadlines").onclick = function () { show("deadlines"); };
+  $("nav-reminders").onclick = function () { show("reminders"); };
+  $("nav-files").onclick = function () { show("files"); };
+  $("btn-share").onclick = openUpload;
+  $("u-cancel").onclick = function () { $("upform").close(); };
+  $("fq").addEventListener("input", renderFiles);
+  $("ffilters").addEventListener("click", function (e) { var c = e.target.closest("[data-ff]"); if (c) { ffilter = c.getAttribute("data-ff"); renderFiles(); } });
+  $("flist").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-dl]"); if (!b) return;
+    var f = files.filter(function (x) { return x.id === b.getAttribute("data-dl"); })[0]; if (!f) return;
+    if (f.sample) { toast("This is a sample file. Share your own file to try downloading."); return; }
+    idb("readonly", function (st) { return st.get(f.id); }).then(function (blob) {
+      if (!blob) { toast("This file is only on the device that shared it."); return; }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function () { toast("Couldn't open this file."); });
+  });
+  $("uform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var file = $("u-file").files[0];
+    if (!file) { $("u-err").textContent = "Choose a file to share."; return; }
+    if (file.size > 10e6) { $("u-err").textContent = "Files up to 10 MB work in this prototype."; return; }
+    var by = $("u-by").value.trim() || "You", id = "uf" + Date.now();
+    store.set("dh_name", by);
+    idb("readwrite", function (st) { return st.put(file, id); }).catch(function () {}).then(function () {
+      files.push({ id: id, name: file.name, subject: $("u-subject").value.trim() || "General", by: by, role: $("u-role").value, at: new Date().toISOString(), size: file.size, sample: false });
+      store.set(FILEKEY, files); ffilter = "all"; renderFiles(); $("upform").close(); show("files"); toast("File shared with class");
+    });
+  });
+  $("nav-add").onclick = function () { openAdd(); };
+  $("q").addEventListener("input", renderList);
+  $("week").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-day]"); if (!b) return;
+    dayFilter = dayFilter === b.getAttribute("data-day") ? null : b.getAttribute("data-day");
+    renderWeek(); renderList();
+  });
+  $("f-cancel").onclick = function () { $("addform").close(); };
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("f-title").value.trim(), due = $("f-due").value;
+    if (!title) { $("f-err").textContent = "Enter what is due so you can find it later."; $("f-title").focus(); return; }
+    if (!due) { $("f-err").textContent = "Choose a due date and time."; $("f-due").focus(); return; }
+    var marks = $("f-marks").value, iso = new Date(due).toISOString();
+    var data = { title: title, subject: $("f-subject").value.trim() || "No subject", due: iso, source: $("f-source").value, marks: marks ? +marks : 0, notes: $("f-notes").value.trim() };
+    if (editing) {
+      if (editing.due !== iso) {
+        editing.changed = "You moved this from " + fmt(editing.due) + ".";
+        Object.keys(fired).forEach(function (k) { if (k.indexOf(editing.id + ":") === 0) delete fired[k]; });
+        store.set(FKEY, fired);
+      }
+      Object.assign(editing, data);
+    } else { data.id = "u" + Date.now(); data.done = false; items.push(data); }
+    save(); renderAll(); $("addform").close(); show("deadlines"); toast(editing ? "Changes saved" : "Deadline saved");
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-off]"), function (cb) {
+    cb.checked = !!settings[cb.getAttribute("data-off")];
+    cb.addEventListener("change", function () { settings[cb.getAttribute("data-off")] = cb.checked; store.set(SKEY, settings); renderBanner(); toast("Reminder settings saved"); });
+  });
+
+  $("btn-notify").onclick = function () {
+    if (!("Notification" in window)) { notifyStatus(); return; }
+    Notification.requestPermission().then(function () { notifyStatus(); });
+  };
+  $("btn-test").onclick = function () {
+    if (!notify("Test reminder", "This is how a Deadline Hub reminder looks.")) toast("Test reminder: your next deadline is coming up");
+  };
+  $("btn-reset").onclick = function () {
+    if (!confirm("Reset to the sample deadlines? Your own deadlines will be removed.")) return;
+    items = seed(); fired = {}; files = JSON.parse(JSON.stringify(files.filter(function (f) { return f.sample; }))); store.set(FILEKEY, files); save(); store.set(FKEY, fired); renderAll(); toast("Sample data restored");
+  };
+
+  ["detail", "addform", "upform"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) { if (e.target === $(id)) $(id).close(); });
+  });
+
+  notifyStatus();
+  renderAll();
+  checkReminders();
+  setInterval(checkReminders, 30000);
+})();
+</script>
+</body>
+</html>
